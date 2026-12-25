@@ -32,3 +32,14 @@ def test_values_are_finite() -> None:
     returns, h = simulate_returns()
     assert np.all(np.isfinite(returns))
     assert np.all(np.isfinite(h))
+
+
+def test_daily_changes_in_h_match_step_size() -> None:
+    _, h = simulate_returns(n_days=50_000, step_size=0.01)
+    np.testing.assert_allclose(np.diff(h).std(), 0.01, rtol=0.03)
+
+
+def test_scaled_returns_have_student_t_spread() -> None:
+    returns, h = simulate_returns(n_days=50_000, step_size=0.01, nu=8)
+    z = returns / np.exp(h)
+    np.testing.assert_allclose(z.std(), np.sqrt(8 / 6), rtol=0.03)
