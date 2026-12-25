@@ -1,3 +1,6 @@
 numpy>=2.5
 matplotlib>=3.11
 pytest>=9.2
+pymc>=6.5
+nutpie[pymc]>=0.16
+arviz>=1.4
