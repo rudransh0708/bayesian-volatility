@@ -1,6 +1,6 @@
 """Plot simulated returns and the true scale exp(h).
 
-Run from the project root:  python -m scripts.plot_simulation
+Run from the project root:  python3 -m scripts.plot_simulation
 """
 
 from pathlib import Path
