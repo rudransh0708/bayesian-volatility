@@ -15,3 +15,10 @@ def test_model_builds_with_finite_logp() -> None:
 
     logp = model.compile_logp()(model.initial_point())
     assert np.isfinite(logp)
+
+
+def test_step_size_prior_mean_can_be_changed() -> None:
+    returns, _ = simulate_returns(n_days=10)
+    draws = pm.draw(build_model(returns, step_size_mean=0.05)["step_size"],
+                    draws=20_000, random_seed=0)
+    np.testing.assert_allclose(draws.mean(), 0.05, rtol=0.05)

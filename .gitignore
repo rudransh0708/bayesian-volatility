@@ -1,4 +1,4 @@
-# Virtual environment (recreate with: python -m venv .venv)
+# Virtual environment (recreate with: python3 -m venv .venv)
 .venv/
 
 # Python bytecode cache
@@ -9,3 +9,6 @@ __pycache__/
 
 # macOS Finder metadata
 .DS_Store
+
+# Downloaded price data (not published)
+data/

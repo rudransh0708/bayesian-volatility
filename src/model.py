@@ -5,7 +5,7 @@ import pymc as pm
 import pytensor.tensor as pt
 
 
-def build_model(returns: np.ndarray) -> pm.Model:
+def build_model(returns: np.ndarray, step_size_mean: float = 0.1) -> pm.Model:
     """Build a stochastic volatility model for daily returns.
 
     The model is::
@@ -26,6 +26,9 @@ def build_model(returns: np.ndarray) -> pm.Model:
     ----------
     returns : np.ndarray
         Observed daily returns, shape ``(n_days,)``.
+    step_size_mean : float
+        Mean of the Exponential prior on ``step_size``. The main model uses
+        0.1; other values are only for checking prior sensitivity.
 
     Returns
     -------
@@ -35,7 +38,7 @@ def build_model(returns: np.ndarray) -> pm.Model:
     n_days = len(returns)
     coords = {"day": np.arange(n_days), "step": np.arange(1, n_days)}
     with pm.Model(coords=coords) as model:
-        step_size = pm.Exponential("step_size", scale=0.1)
+        step_size = pm.Exponential("step_size", scale=step_size_mean)
         nu_minus_two = pm.Exponential("nu_minus_two", scale=10)
         nu = pm.Deterministic("nu", 2 + nu_minus_two)
 
