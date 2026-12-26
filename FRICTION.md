@@ -84,3 +84,36 @@ PyTensor 3.4.1, ArviZ 1.4.0, nutpie 0.16.11, Python 3.14.
   open, so it was missing all of Phase 1. Fixed by merging the PR, then
   `git pull` on `main` and `git merge --ff-only main` on `fit-model`.
 - **Verdict: our Git workflow.**
+
+## 10. Some simulated fits narrowly failed the checks at 400 tuning / 1000 draws
+
+- **What happened:** in the 20-dataset recovery check, 5 fits failed one
+  check: 1 divergence (seed 204), r-hat 1.0102-1.0121 (seeds 212, 214, 220)
+  or bulk ESS 378 (seed 215). Refitting those 5 with 2000 tuning and 2000
+  kept draws per chain made all 5 pass, with unchanged conclusions.
+- **Verdict: expected behaviour.** r-hat and ESS are estimated from finite
+  chains, so values near the thresholds sometimes land on the wrong side.
+  Longer chains are the standard fix. We kept the shorter settings for every
+  fit and reported the failures.
+
+## 11. Sample kurtosis was too noisy to explain single datasets
+
+- **What happened:** we explained the `nu` results for data seeds 101 and 102
+  by the excess kurtosis of `returns / exp(h)` (0.34 and 2.65, against a
+  theoretical 1.5 for `nu = 8`). But across 5000 sets of 500 draws from a
+  t(8), sample excess kurtosis ranged from 0.31 to 3.25 (5-95%), with median
+  1.07. Both values were within the normal range.
+- **Verdict: our mistake** in interpreting results, not a PyMC problem.
+  Kurtosis from a few hundred heavy-tailed draws is unreliable.
+
+## 12. `pm.sample` docstring says `tune` defaults to 1000, but nutpie used 400
+
+- **What happened:** we wrote "1000 tuning draws" in the README, following
+  the `pm.sample` docstring ("Number of iterations to tune, defaults to
+  1000"). The saved results showed `tuning_steps: 400`. With
+  `nuts_sampler="nutpie"` and `tune=None`, PyMC does not pass a value, so
+  nutpie's own default applies. An explicit `tune=2000` was honoured.
+- **Verdict: likely a PyMC documentation problem.** The behaviour is
+  reasonable, but the docstring does not say that external samplers use
+  their own default. We now pass `tune=400` explicitly in `src/fitting.py`
+  (results unchanged). We have not checked whether this is already reported.
