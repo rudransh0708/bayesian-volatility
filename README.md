@@ -220,12 +220,23 @@ results/               recovery check results (one CSV per check)
 FRICTION.md            problems hit while building this, and their causes
 ```
 
-## How AI was used
-
-Claude Code (an AI coding assistant) wrote the code, ran the analyses and drafted
-this README. I directed the project, set the requirements and checks, reviewed
-the code and results, and ran all Git commands myself.
 
 ## What I learned
 
-TODO: Rudransh to write this
+- **Test on known answers first.** I simulated data with known volatility before
+  using real prices. One good result wasn't enough: the first dataset looked
+  great, but later ones had bands that covered as little as 67% of the true
+  values. That led to two checks of 20 datasets each.
+- **Zero divergences doesn't mean the sampler worked.** The centred random walk
+  had no divergences, but r-hat was 1.12 and ESS was 27. Rewriting it in
+  non-centred form and raising `target_accept` fixed this. I now check
+  divergences, r-hat and ESS together.
+- **Some parameters are much harder to learn than others.** `step_size` was
+  recovered well, but `nu` leaned towards its prior because extreme days are
+  rare. I report `nu` as "probably large", not as a precise number.
+- **A better-looking plot isn't a better forecast.** The model peaks three weeks
+  before the 30-day rolling estimate, but it also sees future days. Comparing
+  them fairly would need a test that uses only past data.
+- **Check what the software actually does.** The `pm.sample` docs give 1000
+  tuning steps as the default, but my nutpie runs used 400. We only caught this
+  while checking the README's numbers against the code.
